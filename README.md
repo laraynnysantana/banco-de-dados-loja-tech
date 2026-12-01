@@ -1,28 +1,123 @@
-#  Banco de Dados - TechStore (loja_tech)
+# Sistema de Gestão de Vendas — TechStore (`loja_tech`)
 
-Repositório dedicado à resolução das atividades práticas de Banco de Dados, utilizando o MySQL Workbench. O cenário aplicado é o sistema de uma loja de tecnologia (TechStore).
-
-## O que foi desenvolvido
-Este projeto contém um script SQL único (`resolucao_atividades.sql`) dividido em duas partes principais:
-1. **Consultas SQL (Parte 1):** 10 desafios de extração, filtragem, junção (INNER JOIN) e totalização de dados.
-2. **Stored Procedures (Parte 2):** 5 rotinas armazenadas para listar, buscar, inserir e atualizar dados, utilizando parâmetros `IN`, `OUT` e boas práticas (`DROP PROCEDURE IF EXISTS` e `DELIMITER //`).
+Projeto prático de Banco de Dados Relacional desenvolvido em **MySQL**, focado na manipulação, consulta avançada e automação de rotinas para o ecossistema de uma loja de varejo de tecnologia (**TechStore**).
 
 ---
 
-##  Parte 3: Views vs. Stored Procedures
-Além da codificação, a atividade propõe a análise de 5 cenários práticos onde a criação de **Views** é mais recomendada do que o uso de **Stored Procedures**:
+##  Contextualização e Cenário
 
-1. **Camada de Segurança e Ocultação de Dados (Data Masking):** 
-   Quando o setor de marketing precisa acessar os clientes para enviar e-mails, mas não pode ter acesso a dados sensíveis (como CPF). Uma View expõe apenas as colunas `nome` e `email`, atuando como uma barreira de segurança, sem a necessidade de executar uma rotina (procedure).
+A operação de um e-commerce ou loja física de eletrônicos exige agilidade na consulta de estoque, rastreamento de pedidos e segurança no acesso às informações cadastrais dos clientes. Sem uma camada estruturada de consultas e rotinas automatizadas no banco de dados, a operação enfrenta gargalos como:
 
-2. **Integração com Ferramentas de BI (Business Intelligence):** 
-   Softwares como Power BI, Tableau ou Looker consomem dados muito melhor a partir de tabelas ou Views estruturadas. Eles têm dificuldade em invocar Stored Procedures (especialmente as que usam parâmetros `OUT`), tornando a View a escolha ideal para alimentar dashboards.
+- Lentidão na geração de relatórios gerenciais e cruzamento de vendas;
+- Exposição desnecessária de dados sensíveis (como CPF) para equipes que precisam apenas de dados de contato;
+- Repetição de regras de negócio na aplicação (como cálculos de impostos e inserção padronizada de registros).
 
-3. **Simplificação de Consultas Frequentes com Múltiplos Joins:** 
-   Se os desenvolvedores geram relatórios constantes que cruzam dados de `produtos`, `categorias`, `pedidos` e `itens_pedido`, uma View encapsula toda essa complexidade. A aplicação fará apenas um `SELECT * FROM vw_pedidos_detalhados`, facilitando a leitura e manutenção do código na aplicação.
+---
 
-4. **Isolamento de Mudanças de Esquema (Refatoração de Banco):** 
-   Se futuramente a tabela `clientes` for dividida estruturalmente no banco, uma View chamada `clientes` pode ser criada para unir os dados antigos e novos. Isso evita que dezenas de sistemas legados que consultam essa base precisem ser reescritos.
+## Objetivo do Projeto
 
-5. **Cálculos Padronizados em Tempo Real (on-the-fly):** 
-   Quando é necessário exibir métricas frequentes de leitura (como o valor de um item com aplicação de impostos locais). Uma View entrega essa coluna calculada dinamicamente via `SELECT`, sem a necessidade de alterar os dados físicos com um `UPDATE` dentro de uma Procedure.
+Implementar soluções em SQL no banco de dados `loja_tech` para resolver problemas reais de negócio, dividindo a entrega em três pilares técnicos:
+
+1. **Extração e Análise de Dados:** Consultas complexas com filtros, agrupamentos e junções (`INNER JOIN`).
+2. **Automação de Rotinas:** Criação de *Stored Procedures* parametrizadas (`IN` e `OUT`) para operações de CRUD e regras de negócio.
+3. **Arquitetura e Boas Práticas:** Análise comparativa entre *Views* e *Stored Procedures* aplicada a cenários corporativos.
+
+---
+
+## Tecnologias Utilizadas
+
+- **MySQL 8.0+:** Sistema Gerenciador de Banco de Dados Relacional (SGBD).
+- **MySQL Workbench:** Ambiente utilizado para escrita, execução e validação dos scripts SQL.
+
+---
+
+## Estrutura do Repositório
+
+```text
+banco-de-dados-loja-tech/
+├── resolucao_atividades.sql   # Script completo contendo as Consultas (Parte 1) e Procedures (Parte 2)
+└── README.md                  # Documentação técnica e análise teórica (Parte 3)
+```
+
+---
+
+## Como Executar o Projeto
+
+### Pré-requisitos
+- Ter o **MySQL Server** instalado e em execução.
+- Ter o **MySQL Workbench** (ou outro cliente SQL de sua preferência).
+- Ter a estrutura base e os dados populados do banco `loja_tech`.
+
+### Passo a passo
+1. Clone este repositório ou baixe o arquivo `resolucao_atividades.sql`.
+2. Abra o **MySQL Workbench** e conecte-se à sua instância local.
+3. Certifique-se de que o banco `loja_tech` está selecionado como padrão:
+   ```sql
+   USE loja_tech;
+   ```
+4. Vá em **File → Open SQL Script**, selecione o arquivo `resolucao_atividades.sql` e execute os blocos desejados utilizando o ícone de raio (``).
+
+> **Nota sobre as Procedures:** O script utiliza `DROP PROCEDURE IF EXISTS` e altera temporariamente o delimitador padrão para `//` (`DELIMITER //`), garantindo que o código possa ser reexecutado sem erros de conflito ou sintaxe.
+
+---
+
+## Detalhamento Técnico das Entregas
+
+### Parte 1: Consultas Analíticas (DQL)
+Desenvolvimento de **10 consultas SQL** voltadas para a tomada de decisão, explorando:
+- **Junções de Tabelas (`INNER JOIN`):** Cruzamento relacional entre clientes, pedidos, itens de pedido, produtos e categorias.
+- **Filtros Avançados (`WHERE`, `LIKE`, `HAVING`):** Segmentação de dados específicos e filtragem pós-agrupamento.
+- **Funções de Agregação (`COUNT`, `SUM`, `AVG`):** Cálculo de faturamento, ticket médio e volume de vendas.
+
+---
+
+### Parte 2: Rotinas Armazenadas (*Stored Procedures*)
+Implementação de **5 rotinas armazenadas** no banco de dados para encapsular operações frequentes e garantir integridade:
+
+| Tipo de Operação | Recursos SQL Utilizados | Finalidade |
+| :--- | :--- | :--- |
+| **Listagem e Busca** | Parâmetros `IN`, `SELECT`, `JOIN` | Consultar registros específicos de forma otimizada e reutilizável. |
+| **Inserção de Dados** | Parâmetros `IN`, `INSERT INTO` | Padronizar o cadastro de novos registros no sistema. |
+| **Atualização** | Parâmetros `IN`, `UPDATE` | Modificar estados ou valores existentes com segurança. |
+| **Retorno de Métricas** | Parâmetros `OUT`, `INTO` | Processar cálculos internos e devolver o resultado diretamente em variáveis de saída. |
+
+---
+
+### Parte 3: Estudo de Caso — *Views* vs. *Stored Procedures*
+
+Análise arquitetural de **5 cenários práticos** onde o uso de **Views** é tecnicamente superior ao de *Stored Procedures*:
+
+1. **Segurança e Ocultação de Dados (*Data Masking*):**
+   - *Cenário:* O time de marketing precisa acessar nomes e e-mails para campanhas, mas não deve visualizar documentos como o CPF.
+   - *Solução:* Uma `VIEW` expõe apenas as colunas permitidas, funcionando como uma camada de abstração e segurança sem exigir a execução de rotinas.
+
+2. **Integração com Ferramentas de BI (*Business Intelligence*):**
+   - *Cenário:* Conexão do banco com plataformas como Power BI, Tableau ou Looker.
+   - *Solução:* Ferramentas de BI consomem tabelas e `VIEWS` nativamente como fontes de dados, enquanto a chamada de *Procedures* (especialmente com parâmetros `OUT`) exige configurações complexas ou não é suportada.
+
+3. **Simplificação de Consultas com Múltiplos `JOINs`:**
+   - *Cenário:* Relatórios recorrentes que cruzam `produtos`, `categorias`, `pedidos` e `itens_pedido`.
+   - *Solução:* Encapsular os `JOINs` em uma `VIEW` (ex: `vw_pedidos_detalhados`) permite que a aplicação faça apenas um `SELECT` simples, reduzindo a duplicação de código.
+
+4. **Isolamento contra Refatoração de Esquema:**
+   - *Cenário:* Necessidade futura de dividir ou normalizar a tabela `clientes` sem quebrar sistemas legados.
+   - *Solução:* Cria-se uma `VIEW` com o nome original da tabela unindo as novas estruturas, mantendo a compatibilidade transparente para as aplicações consumidoras.
+
+5. **Cálculos Padronizados em Tempo Real (*On-the-fly*):**
+   - *Cenário:* Exibição constante do valor final de produtos já com impostos locais aplicados.
+   - *Solução:* A `VIEW` entrega a coluna calculada dinamicamente no momento da leitura (`SELECT`), dispensando rotinas de atualização (`UPDATE`) que alterariam os dados físicos armazenados.
+
+---
+
+##  Conceitos Praticados
+
+- Modelagem Relacional e Integridade Referencial;
+- Manipulação e Consulta de Dados (DML / DQL);
+- Encapsulamento de Regras de Negócio no SGBD;
+- Controle de Delimitadores e Boas Práticas de Scripting SQL.
+
+---
+
+## Autoria
+
+Desenvolvido por **Laraynny Santana** como atividade prática da disciplina de Banco de Dados.
